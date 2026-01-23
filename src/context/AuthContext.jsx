@@ -26,6 +26,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const signUp = async (email, password, fullName) => {
+    const redirectUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -33,6 +34,7 @@ export const AuthProvider = ({ children }) => {
         data: {
           full_name: fullName,
         },
+        emailRedirectTo: redirectUrl,
       },
     });
     return { data, error };
