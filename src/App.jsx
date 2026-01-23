@@ -7,10 +7,12 @@ import Dashboard from './pages/Dashboard';
 import AddFlight from './pages/AddFlight';
 import FlightPassengers from './pages/FlightPassengers';
 
+const basename = import.meta.env.BASE_URL;
+
 function App() {
   return (
     <AuthProvider>
-      <Router>
+      <Router basename={basename}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />

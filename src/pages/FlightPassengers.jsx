@@ -26,13 +26,11 @@ const FlightPassengers = () => {
       setFlight(flightData);
     }
 
-    const { data: passengersData, error } = await supabase
+    const { data: passengersData } = await supabase
       .from('user_flights')
       .select('*')
       .eq('flight_id', flightId)
       .neq('user_id', user.id);
-
-    console.log('Passengers query:', { passengersData, error });
 
     if (passengersData) {
       setPassengers(passengersData);
