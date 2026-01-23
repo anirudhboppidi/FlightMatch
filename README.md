@@ -182,6 +182,38 @@ ALTER TABLE flights ADD CONSTRAINT flights_flight_number_date_unique
   UNIQUE (flight_number, departure_date);
 ```
 
+### Issue: Chat/Messages page not loading properly
+
+**Cause:** Conversations table has foreign keys to auth.users instead of profiles.
+
+**Fix:** Run this SQL to link conversations to profiles:
+```sql
+INSERT INTO profiles (id, full_name)
+SELECT DISTINCT u.id, u.raw_user_meta_data->>'full_name'
+FROM auth.users u
+WHERE u.id IN (
+  SELECT participant_1_id FROM conversations
+  UNION
+  SELECT participant_2_id FROM conversations
+)
+AND u.id NOT IN (SELECT id FROM profiles)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE conversations
+  DROP CONSTRAINT IF EXISTS conversations_participant_1_id_fkey;
+
+ALTER TABLE conversations
+  DROP CONSTRAINT IF EXISTS conversations_participant_2_id_fkey;
+
+ALTER TABLE conversations
+  ADD CONSTRAINT conversations_participant_1_id_fkey
+  FOREIGN KEY (participant_1_id) REFERENCES profiles(id) ON DELETE CASCADE;
+
+ALTER TABLE conversations
+  ADD CONSTRAINT conversations_participant_2_id_fkey
+  FOREIGN KEY (participant_2_id) REFERENCES profiles(id) ON DELETE CASCADE;
+```
+
 ### Issue: Build fails on GitHub Actions
 
 **Cause:** Usually dependency or syntax issues.

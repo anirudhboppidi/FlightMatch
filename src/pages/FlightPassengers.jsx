@@ -24,7 +24,10 @@ const FlightPassengers = () => {
 
     const { data: passengersData } = await supabase
       .from('user_flights')
-      .select('*')
+      .select(`
+        *,
+        profiles:user_id (id, full_name)
+      `)
       .eq('flight_id', flightId)
       .neq('user_id', user.id);
 
@@ -122,11 +125,11 @@ const FlightPassengers = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
                       <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
-                        P
+                        {passenger.profiles?.full_name?.charAt(0)?.toUpperCase() || 'U'}
                       </div>
                       <div>
                         <h3 className="font-semibold text-gray-900">
-                          Passenger
+                          {passenger.profiles?.full_name || 'User'}
                         </h3>
                         <p className="text-gray-600 text-sm">
                           Traveling for {getPurposeLabel(passenger.purpose)}
