@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -9,11 +9,7 @@ const Dashboard = () => {
   const [flights, setFlights] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchFlights();
-  }, [user]);
-
-  const fetchFlights = async () => {
+  const fetchFlights = useCallback(async () => {
     if (!user) return;
 
     const { data, error } = await supabase
@@ -27,7 +23,11 @@ const Dashboard = () => {
       setFlights(data);
     }
     setLoading(false);
-  };
+  }, [user]);
+
+  useEffect(() => {
+    fetchFlights();
+  }, [fetchFlights]);
 
   return (
     <Layout>

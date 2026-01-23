@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -11,11 +11,7 @@ const FlightPassengers = () => {
   const [passengers, setPassengers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchFlightAndPassengers();
-  }, [flightId]);
-
-  const fetchFlightAndPassengers = async () => {
+  const fetchFlightAndPassengers = useCallback(async () => {
     const { data: flightData } = await supabase
       .from('flights')
       .select('*')
@@ -37,7 +33,11 @@ const FlightPassengers = () => {
     }
 
     setLoading(false);
-  };
+  }, [flightId, user.id]);
+
+  useEffect(() => {
+    fetchFlightAndPassengers();
+  }, [fetchFlightAndPassengers]);
 
   const getLookingForLabel = (value) => {
     const labels = {

@@ -1,8 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useChat } from '../context/ChatContext';
 
 const Layout = ({ children }) => {
   const { user, signOut } = useAuth();
+  const { unreadCount } = useChat();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -12,7 +14,6 @@ const Layout = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navbar */}
       <nav className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
@@ -28,28 +29,21 @@ const Layout = ({ children }) => {
             {user && (
               <div className="flex items-center gap-4">
                 <Link
-                  to="/flights"
+                  to="/"
                   className="text-gray-600 hover:text-gray-900 font-medium"
                 >
                   My Flights
                 </Link>
                 <Link
-                  to="/discover"
-                  className="text-gray-600 hover:text-gray-900 font-medium"
-                >
-                  Discover
-                </Link>
-                <Link
                   to="/messages"
-                  className="text-gray-600 hover:text-gray-900 font-medium"
+                  className="text-gray-600 hover:text-gray-900 font-medium relative"
                 >
                   Messages
-                </Link>
-                <Link
-                  to="/profile"
-                  className="text-gray-600 hover:text-gray-900 font-medium"
-                >
-                  Profile
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-2 -right-3 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
                 </Link>
                 <button
                   onClick={handleSignOut}
@@ -63,7 +57,6 @@ const Layout = ({ children }) => {
         </div>
       </nav>
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {children}
       </main>
