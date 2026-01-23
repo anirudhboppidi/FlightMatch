@@ -26,19 +26,13 @@ const FlightPassengers = () => {
       setFlight(flightData);
     }
 
-    const { data: passengersData } = await supabase
+    const { data: passengersData, error } = await supabase
       .from('user_flights')
-      .select(`
-        *,
-        profiles:user_id (
-          id,
-          full_name,
-          avatar_url,
-          bio
-        )
-      `)
+      .select('*')
       .eq('flight_id', flightId)
       .neq('user_id', user.id);
+
+    console.log('Passengers query:', { passengersData, error });
 
     if (passengersData) {
       setPassengers(passengersData);
@@ -130,18 +124,15 @@ const FlightPassengers = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
                       <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
-                        {passenger.profiles?.full_name?.charAt(0)?.toUpperCase() || '?'}
+                        P
                       </div>
                       <div>
                         <h3 className="font-semibold text-gray-900">
-                          {passenger.profiles?.full_name || 'Anonymous'}
+                          Passenger
                         </h3>
                         <p className="text-gray-600 text-sm">
                           Traveling for {getPurposeLabel(passenger.purpose)}
                         </p>
-                        {passenger.profiles?.bio && (
-                          <p className="text-gray-500 text-sm mt-1">{passenger.profiles.bio}</p>
-                        )}
                         {passenger.looking_for?.length > 0 && (
                           <div className="flex flex-wrap gap-2 mt-2">
                             {passenger.looking_for.map((item) => (
