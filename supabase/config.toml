@@ -1,0 +1,15 @@
+[project]
+id = "zlydskyqkzhrzdghtewr"
+name = "FlightMatch"
+
+[db]
+port = 54322
+shadow_port = 54320
+
+[studio]
+enabled = true
+port = 54323
+
+[api]
+enabled = true
+port = 54321
