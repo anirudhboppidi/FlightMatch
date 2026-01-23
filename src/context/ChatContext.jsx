@@ -19,8 +19,8 @@ export const ChatProvider = ({ children }) => {
       .from('conversations')
       .select(`
         *,
-        participant_1:participant_1_id (id, raw_user_meta_data),
-        participant_2:participant_2_id (id, raw_user_meta_data),
+        participant_1:profiles!conversations_participant_1_id_fkey (id, full_name),
+        participant_2:profiles!conversations_participant_2_id_fkey (id, full_name),
         messages (id, content, sender_id, is_read, created_at)
       `)
       .or(`participant_1_id.eq.${user.id},participant_2_id.eq.${user.id}`)
